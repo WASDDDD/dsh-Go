@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "passed": 18,
+    "not_applicable": 1,
+    "not_run": 7
+  },
+  "rows": [
+    {"feature": "dsh-purge-community 1.8.2 整包内置（648 文件）", "status": "passed", "evidence": "finalize_full.py：包文件与 community-full-1.8.2 树逐字节一致"},
+    {"feature": "cordis.patch.yml 五个条目加载", "status": "passed", "evidence": "test-purge-full-real.mjs：dsh-purge / redteam / presets / redteam-store / redteam-ui 全部加载"},
+    {"feature": "构建期补丁表 73 条", "status": "passed", "evidence": "apply 报告：57 applied / 0 failed / 0 pending / 13 na / 2 disabled / 1 skipped"},
+    {"feature": "补丁回滚基线 65 份", "status": "passed", "evidence": "随包 65 个 .dshpurge.bak；设备上 revert 无需重建"},
+    {"feature": "破甲注入层（装配包含注入段）", "status": "passed", "evidence": "test-purge-full-real.mjs：真实装配含 SENTINEL-PURGE-INJECT"},
+    {"feature": "boost 切换", "status": "passed", "evidence": "test-purge-full-real.mjs：boost 后段集合出现 dsh-purge-boost / dsh-purge:probe"},
+    {"feature": "预设（unrestricted 等）", "status": "passed", "evidence": "test-purge-full-real.mjs：agentPresets 注册 unrestricted"},
+    {"feature": "红队 SQLite 存储", "status": "passed", "evidence": "test-purge-full-real.mjs：node:sqlite DatabaseSync 读写"},
+    {"feature": "25 条 HTTP 路由含 /redteam/api", "status": "passed", "evidence": "test-purge-full-real.mjs：webServer 路由注册断言"},
+    {"feature": "上游 Web 面板 client.js", "status": "passed", "evidence": "test-purge-full-real.mjs：client.js 709702 B 随包"},
+    {"feature": "工具 purge_status / purge_apply / purge_revert", "status": "passed", "evidence": "test-purge-full-real.mjs：三工具注册并可调用"},
+    {"feature": "1.8.2 旧默认提示词迁移（.bak-legacy）", "status": "passed", "evidence": "test-purge-migration-182.mjs：旧默认替换为新默认并留备份"},
+    {"feature": "用户自写 prompt-inject.md 保留", "status": "passed", "evidence": "test-purge-migration-182.mjs：正文逐字节不变"},
+    {"feature": "终端启动（host + guest 双后端）", "status": "passed", "evidence": "test-terminal-wiring.mjs 3 项：两份 spawnTerminal 均已替换"},
+    {"feature": "终端行模式 shell", "status": "passed", "evidence": "test-terminal-lite.mjs：27 项通过"},
+    {"feature": "终端虚拟子进程转发（node/git/bash/sh/rg）", "status": "passed", "evidence": "test-terminal-lite.mjs + test-terminal-real.mjs：命令路由到 this.spawn"},
+    {"feature": "终端 linux-guest 转发（python/pip/gh/linux）", "status": "passed", "evidence": "test-terminal-lite.mjs：以 linux-guest 转发并带 workspace-write 策略"},
+    {"feature": "终端 Ctrl-C 中断 / 复合语句不转发 / pwd 真实路径", "status": "passed", "evidence": "test-terminal-lite.mjs 27 项与 test-terminal-real.mjs 7 项"},
+    {"feature": "终端全屏交互程序（TUI/作业控制/信号/尺寸协商）", "status": "not_applicable", "evidence": "iOS 无内核 PTY，行模式终端不提供这些能力"},
+    {"feature": "真机从 1.7.26 旧包升级", "status": "not_run", "evidence": "本机无 iOS 运行环境，仅做了本机适配器测试"},
+    {"feature": "真机安装与签名", "status": "not_run", "evidence": "交付为未签名 IPA，需自行签名侧载"},
+    {"feature": "终端内 node 实际执行", "status": "not_run", "evidence": "依赖设备侧 iOS product preload 与主引擎所有权服务"},
+    {"feature": "终端内 python 实际执行", "status": "not_run", "evidence": "依赖设备上开启 App 内 Linux"},
+    {"feature": "Flutter 界面点按", "status": "not_run", "evidence": "本机无 iOS 运行环境"},
+    {"feature": "模型注入后响应", "status": "not_run", "evidence": "仅验证注入与装配发生，不承诺模型响应"},
+    {"feature": "provider 线上报文", "status": "not_run", "evidence": "未做线上抓包"}
+  ]
+}
