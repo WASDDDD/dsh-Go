@@ -30,6 +30,8 @@ final class IOSBackgroundProtection: NSObject, CLLocationManagerDelegate, AVAudi
   private var locationRequested = false
   private var locationActive = false
   private var audioError: String?
+  private var audioAttempts = 0
+  private var audioRetryAt: Date?
   private var locationError: String?
   private var timer: Timer?
   private var lastStatus: NSDictionary?
@@ -40,7 +42,8 @@ final class IOSBackgroundProtection: NSObject, CLLocationManagerDelegate, AVAudi
     precondition(Thread.isMainThread)
     self.defaults = defaults
     super.init()
-    policy.audioEnabled = defaults.bool(forKey: Self.audioKey)
+    // dsh-go-ios-keepalive: silent audio protection defaults on; an explicit off stays off.
+    policy.audioEnabled = (defaults.object(forKey: Self.audioKey) as? Bool) ?? true
     policy.locationEnabled = defaults.bool(forKey: Self.locationKey)
     policy.background = UIApplication.shared.applicationState == .background
     location.delegate = self
@@ -71,6 +74,8 @@ final class IOSBackgroundProtection: NSObject, CLLocationManagerDelegate, AVAudi
       policy.audioEnabled = audioEnabled
       defaults.set(audioEnabled, forKey: Self.audioKey)
       audioError = nil
+      audioAttempts = 0
+      audioRetryAt = nil
       if audioEnabled { IOSAudioSessionCoordinator.shared.retry(userInitiated: true) }
     }
     if let locationEnabled {
@@ -90,7 +95,15 @@ final class IOSBackgroundProtection: NSObject, CLLocationManagerDelegate, AVAudi
     precondition(Thread.isMainThread)
     if let engineRunning { policy.engineRunning = engineRunning }
     if let taskRunning { policy.taskRunning = taskRunning }
-    if let background { policy.background = background }
+    if let background {
+      // A new background session gets a fresh audio attempt even after a previous eviction.
+      if background && !policy.background {
+        audioError = nil
+        audioAttempts = 0
+        audioRetryAt = nil
+      }
+      policy.background = background
+    }
     reconcile()
   }
 
@@ -134,7 +147,22 @@ final class IOSBackgroundProtection: NSObject, CLLocationManagerDelegate, AVAudi
     if !policy.wantsAudio {
       stopAudio()
       audioError = nil
-    } else if audioError == nil, player == nil { startAudio() }
+      audioAttempts = 0
+      audioRetryAt = nil
+    } else if player == nil {
+      if audioError != nil {
+        // Another app or a call can take the session away. Try again while the turn is
+        // still running in the background, a bounded number of times, 5 seconds apart.
+        if audioRetryAt == nil { audioRetryAt = Date().addingTimeInterval(5) }
+        if audioAttempts < 5, let retryAt = audioRetryAt, Date() >= retryAt {
+          audioAttempts += 1
+          audioRetryAt = nil
+          audioError = nil
+          startAudio()
+        }
+      }
+      if audioError == nil, player == nil { startAudio() }
+    }
     if !policy.wantsLocation || !locationAllowed {
       stopLocation()
       if !policy.wantsLocation { locationError = nil }
