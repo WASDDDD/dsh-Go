@@ -307,6 +307,7 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
   private let updateNative: (Bool, Bool) -> Void
   private let changed: () -> Void
   private let lostServer: () -> Void
+  private let engineRunning: () -> Bool
   private lazy var session: URLSession = {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieStorage = nil
@@ -319,11 +320,13 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
   }()
 
   init(queue: DispatchQueue, updateNative: @escaping (Bool, Bool) -> Void,
-       changed: @escaping () -> Void, lostServer: @escaping () -> Void) {
+       changed: @escaping () -> Void, lostServer: @escaping () -> Void,
+       engineRunning: @escaping () -> Bool = { false }) {
     self.queue = queue
     self.updateNative = updateNative
     self.changed = changed
     self.lostServer = lostServer
+    self.engineRunning = engineRunning
   }
 
   func urlSession(
@@ -414,8 +417,11 @@ private final class EngineLifecycle: NSObject, URLSessionTaskDelegate {
         self.failure = code
         self.failures += 1
         // Sockets don't always survive a long suspension. When the listener is gone and
-        // the person is looking at the app, the only way back is a new run.
-        if code == "ios_lifecycle_unavailable", self.foreground, self.failures >= 2 {
+        // the person is looking at the app, the only way back is a new run — unless the
+        // host still reports the engine as running (a busy turn can miss a 4 s timeout),
+        // then keep retrying the handshake instead of interrupting the work.
+        if code == "ios_lifecycle_unavailable", self.foreground, self.failures >= 2,
+          !self.engineRunning() || self.failures >= 8 {
           self.lostServer()
           return
         }
@@ -538,7 +544,10 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
       self?.native?.updateLifecycle(foreground: foreground, continued: continued)
     },
     changed: { [weak self] in self?.lifecycleChanged() },
-    lostServer: { [weak self] in self?.restartAfterLostServer() })
+    lostServer: { [weak self] in self?.restartAfterLostServer() },
+    engineRunning: { [weak self] in
+      self?.native?.currentState()["phase"] as? String == "running"
+    })
 
   private var sink: FlutterEventSink?
   private var archive: RuntimeArchive?
@@ -562,6 +571,8 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
   private var lastErrorCode = ""
   private var queuedStart: (env: [String: String], visualReplies: Bool)?
   private var lastStart: (env: [String: String], visualReplies: Bool)?
+  /// dsh-go-ios-keepalive: start → first ready, so the log shows how long a start took.
+  private var startBeganAt: Date?
   private var initialized = false
 
   private var logSequence = 0
@@ -1147,6 +1158,7 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
     var pendingGuestTemporary: GuestStartupTemporary?
     pending = "start"
     lastError = nil
+    startBeganAt = Date()
     emitStatus()
     defer {
       pending = nil
@@ -1321,6 +1333,11 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
         break
       }
     }
+    if phase == "running", let began = startBeganAt, !requestedStop {
+      startBeganAt = nil
+      let seconds = Date().timeIntervalSince(began)
+      batch.append(appendLog(String(format: "引擎启动完成，用时 %.1f 秒", seconds), stream: "system", emit: false))
+    }
     if !batch.isEmpty { emit(["type": "logs", "entries": batch]) }
 
     let exitCode = state["exitCode"] as? Int
@@ -1329,7 +1346,10 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
       if phase == "error" || (phase == "exited" && !requestedStop && queuedStart == nil) {
         failureLines = recent(300).compactMap { $0["line"] as? String }
       }
-      if phase == "error" || phase == "exited" { retirePhone() }
+      if phase == "error" || phase == "exited" {
+        retirePhone()
+        startBeganAt = nil
+      }
       lastPhase = phase
       lastToken = token
       lastExitCode = exitCode
