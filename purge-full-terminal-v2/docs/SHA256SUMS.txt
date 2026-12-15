@@ -1,0 +1,5 @@
+69ee498b9cbfedbff1bc03eb3d1f8a096b11c7bb13de5d74123a6de9db20b643  DSH-Go-1.8.2-purge-community-1.8.2-unsigned.ipa
+5edc8c954611b632f60c67d4e5f321fd3b20b3d74dd4a17ac2a806db833013f4  DSH-Go-purge-community-1.8.2-source.zip
+56973946eca7e859e52b74b5f4ffa0a077bec54bd10d10871a1a5ce3ad098939  README.md
+65a004014d0bfc4b5c5c1b2960feb84b246b5bbc1ef4bcb19a0ec1747cc2afc6  feature-matrix.json
+c5387d8e2308d8e12fc8aa5f8e62c42e840088118092979662de8a885c9c8fc8  verification.json
