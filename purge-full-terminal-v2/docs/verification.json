@@ -1,0 +1,96 @@
+{
+  "result": "passed",
+  "ipaBytes": 139252435,
+  "ipaSha256": "69ee498b9cbfedbff1bc03eb3d1f8a096b11c7bb13de5d74123a6de9db20b643",
+  "sourceZipBytes": 3495968,
+  "sourceZipSha256": "5edc8c954611b632f60c67d4e5f321fd3b20b3d74dd4a17ac2a806db833013f4",
+  "originalIpa": {
+    "path": "DSH-Go-original-unsigned.ipa",
+    "sha256": "7fd03dc797379b37880eb5db831e5449fbc20cf1d70c672f9fe56f622e47230e"
+  },
+  "app": {
+    "CFBundleDisplayName": "DSH Go",
+    "CFBundleIdentifier": "io.github.ccch1mneyyy.dshgo",
+    "CFBundleName": "dsh_app",
+    "CFBundleShortVersionString": "1.8.2",
+    "CFBundleVersion": "1"
+  },
+  "onlyChangedIPAMember": "Payload/Runner.app/dsh-runtime/runtime.zip",
+  "unchangedIPAMembers": 426,
+  "runtime": {
+    "runtimeVersion": "ios-0ad7b1f1059ed2cfd22d6b39",
+    "files": 13376,
+    "archiveBytes": 52778077,
+    "archiveSha256": "aceebd38015f2763201d957465772068d3ecf57c410975b59e670fc9ff6270a2"
+  },
+  "package": {
+    "name": "dsh-purge-community",
+    "version": "1.8.2",
+    "files": 648,
+    "sourceCommit": "092653e9a79edc3114e01ec37f1df4a09ff019fe"
+  },
+  "patchCounts": {
+    "applied": 57,
+    "pending": 0,
+    "failed": 0,
+    "na": 13,
+    "disabled": 2,
+    "total": 73,
+    "skipped": 1
+  },
+  "patchBaseline": {
+    "made": 65,
+    "skipped": 0
+  },
+  "baselineFiles": 65,
+  "markedFiles": 46,
+  "checks": [
+    "every IPA entry passes CRC; no symlinks; single Runner.app; Mach-O and identity unchanged",
+    "the only differing IPA member is Payload/Runner.app/dsh-runtime/runtime.zip (426 other files identical)",
+    "runtime manifest is sorted and unique; every file size and sha256 matches the archive",
+    "all 648 packaged files equal the audited community tree byte for byte",
+    "both launch preloads import the purge bootstrap exactly once; the bootstrap matches its source",
+    "65 .dshpurge.bak baselines are shipped so revert works on device without a rebuild",
+    "apply report: 57 applied, 0 failed, 0 pending, 13 not-applicable, 2 opt-in disabled"
+  ],
+  "notRun": [
+    "on-device installation and signing",
+    "Flutter taps on the web panel",
+    "model responses after injection",
+    "provider wire capture"
+  ],
+  "terminal": {
+    "file": "runtime/ios/terminal/pty-lite.mjs",
+    "bytes": 12782,
+    "sha256": "9981a32e8f8241fa0ebbe120f75befbf0b021faeb6cb32391cd6bbf97338861f",
+    "delegate": true,
+    "backends": [
+      {
+        "backend": "runtime/ohos/process/runtime.mjs",
+        "sha256": "f82c6302b5872bc43d129ab742042b32456ead17f8fbc260f6ed1aad0b86d3e2"
+      },
+      {
+        "backend": "runtime/ios/guest/overrides/runtime/ohos/process/runtime.mjs",
+        "sha256": "89297647e242cc157140feadfec06771166a29803f91d2604ef219aa1cc613cc"
+      }
+    ]
+  },
+  "tests": {
+    "purgeRealChecks": 11,
+    "migrationChecks": 5,
+    "terminalLiteChecks": 27,
+    "terminalWiringChecks": 3,
+    "terminalRealChecks": 7,
+    "launchLayoutChecks": 3
+  },
+  "upgradeDelta": "1.8.2 patch table has 73 entries (1.7.26 had 74; #84 is gone); the remaining statuses are identical",
+  "appChecks": [
+    "every IPA entry passes CRC; no symlinks; single Runner.app; Mach-O and identity unchanged",
+    "the only differing IPA member is Payload/Runner.app/dsh-runtime/runtime.zip (426 other files identical)",
+    "runtime manifest is sorted and unique; every file size and sha256 matches the archive",
+    "all 648 packaged files equal the audited community tree byte for byte",
+    "both launch preloads import the purge bootstrap exactly once; the bootstrap matches its source",
+    "65 .dshpurge.bak baselines are shipped so revert works on device without a rebuild",
+    "apply report: 57 applied, 0 failed, 0 pending, 13 not-applicable, 2 opt-in disabled"
+  ]
+}
