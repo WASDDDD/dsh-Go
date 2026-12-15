@@ -158,6 +158,9 @@ fixture = r'''
     let suite = "dsh-background-fixture-" + UUID().uuidString
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
+    // dsh-go-ios-keepalive: audio protection defaults on; this fixture exercises explicit
+    // consent, so seed the historical off state before constructing the instance.
+    defaults.set(false, forKey: "dsh.backgroundProtection.audioEnabled")
     let protection = IOSBackgroundProtection(defaults: defaults)
     let manager = CLLocationManager.latest!
     precondition(!manager.pausesLocationUpdatesAutomatically && !manager.started)
@@ -240,6 +243,14 @@ fixture = r'''
     let restored = IOSBackgroundProtection(defaults: defaults)
     precondition(restored.status()["audioEnabled"] as? Bool == true)
     precondition(restored.status()["audioActive"] as? Bool == false && CLLocationManager.requests == 1)
+
+    // dsh-go-ios-keepalive: silent audio protection is on until the person turns it off.
+    let defaultSuite = "dsh-background-default-" + UUID().uuidString
+    let defaultDefaults = UserDefaults(suiteName: defaultSuite)!
+    defer { defaultDefaults.removePersistentDomain(forName: defaultSuite) }
+    let byDefault = IOSBackgroundProtection(defaults: defaultDefaults)
+    precondition(byDefault.status()["audioEnabled"] as? Bool == true)
+    precondition(byDefault.status()["locationEnabled"] as? Bool == false)
 
     // Exercise production EngineLifecycle, not a duplicate OR model.
     let queue = DispatchQueue(label: "background-protection-fixture")
